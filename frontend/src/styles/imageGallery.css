@@ -1,0 +1,65 @@
+/* Premium Image Gallery Styles */
+
+.gallery-thumbnail-scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 8px 4px;
+  scroll-behavior: smooth;
+  scrollbar-width: none; /* Firefox */
+}
+
+.gallery-thumbnail-scroll::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.gallery-main-image-container {
+  position: relative;
+  border-radius: 2rem;
+  overflow: hidden;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.gallery-nav-button {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 12px;
+  border-radius: 9999px;
+  transition: all 0.3s ease;
+}
+
+.gallery-nav-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.thumbnail-active {
+  border: 3px solid #FF6B35 !important;
+  transform: scale(1.05);
+  box-shadow: 0 10px 15px -3px rgba(255, 107, 53, 0.3);
+}
+
+.image-counter-badge {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: white;
+  text-transform: uppercase;
+}
+
+/* Lightbox specific */
+.lightbox-backdrop {
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+.lightbox-image {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}

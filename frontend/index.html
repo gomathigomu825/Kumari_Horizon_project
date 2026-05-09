@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1e40af" />
+    
+    <!-- SEO Meta Tags -->
+    <title>Kumari Horizon | Verified Tourism Portal for Kanniyakumari</title>
+    <meta name="description" content="Official tourism portal for Kanniyakumari. Book verified stays, plan your trip with AI, and experience local tribal hospitality with safety guaranteed." />
+    <meta name="keywords" content="Kanniyakumari tourism, Kanyakumari booking, AI trip planner, Kani tribal homestay, safe travel India, sunrise Kanyakumari" />
+    <meta name="author" content="Kumari Horizon Team" />
+
+    <!-- Open Graph (Facebook / LinkedIn) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://kumarihorizon.com/" />
+    <meta property="og:title" content="Kumari Horizon | Verified Tourism Portal" />
+    <meta property="og:description" content="Verified stays and AI-powered trip planning for the southern tip of India." />
+    <meta property="og:image" content="/og-image.jpg" />
+
+    <!-- Twitter Card -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://kumarihorizon.com/" />
+    <meta property="twitter:title" content="Kumari Horizon | Verified Tourism Portal" />
+    <meta property="twitter:description" content="Verified stays and AI-powered trip planning for the southern tip of India." />
+    <meta property="twitter:image" content="/og-image.jpg" />
+
+    <!-- External APIs Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.openai.com" />
+    <link rel="preconnect" href="https://maps.googleapis.com" />
+
+    <!-- Razorpay Checkout -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TravelAgency",
+        "name": "Kumari Horizon",
+        "description": "Verified tourism portal for Kanniyakumari supporting local tribal livelihoods.",
+        "url": "https://kumarihorizon.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Kanniyakumari",
+          "addressRegion": "Tamil Nadu",
+          "addressCountry": "India"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    
+    <!-- PWA Service Worker Registration (Placeholder) -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed:', err));
+        });
+      }
+    </script>
+  </body>
+</html>
