@@ -17,6 +17,8 @@ const apiLimiter = require('./middleware/rateLimit');
 // Route files
 const auth = require('./routes/auth');
 const accommodations = require('./routes/accommodations');
+const hotels = require('./routes/hotels');
+const places = require('./routes/places');
 const bookings = require('./routes/bookings');
 const payment = require('./routes/payment');
 const emergency = require('./routes/emergency');
@@ -24,6 +26,8 @@ const tripPlanner = require('./routes/tripPlanner');
 const chatbot = require('./routes/chatbot');
 const reviews = require('./routes/reviews');
 const reports = require('./routes/reports');
+const admin = require('./routes/admin');
+const chatbotRoutes = require('./routes/chatbot');
 
 // Connect to database
 connectDB();
@@ -34,8 +38,9 @@ const server = http.createServer(app);
 // Initialize Socket.io
 initSocket(server);
 
-// Body parser
-app.use(express.json());
+// Body parser (Increased limit for base64 image uploads)
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // Dev logging middleware
 if (process.env.NODE_ENV === 'development') {
@@ -45,9 +50,9 @@ if (process.env.NODE_ENV === 'development') {
 // Security Middleware
 app.use(helmet()); // Set security headers
 app.use(cors({
-  origin: [process.env.FRONTEND_URL || 'http://localhost:3000', 'http://localhost:5173'],
+  origin: [process.env.FRONTEND_URL, 'http://localhost:3000', 'http://localhost:5173'].filter(Boolean),
   credentials: true
-})); 
+}));
 app.use(mongoSanitize()); // Sanitize data
 app.use(xss()); // Prevent XSS attacks
 app.use(hpp()); // Prevent HTTP Parameter Pollution
@@ -63,9 +68,13 @@ app.use('/api/bookings', bookings);
 app.use('/api/payment', payment);
 app.use('/api/emergency', emergency);
 app.use('/api/trip-planner', tripPlanner);
-app.use('/api/chatbot', chatbot);
 app.use('/api/reviews', reviews);
 app.use('/api/reports', reports);
+app.use('/api/chatbot', chatbotRoutes);
+app.use('/api/chatbot', chatbot);
+app.use('/api/hotels', hotels);
+app.use('/api/places', places);
+app.use('/api/admin', admin);
 
 // Static folder (for uploads if any)
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
@@ -79,6 +88,11 @@ app.get('/', (req, res) => {
   });
 });
 
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ status: 'ok', message: 'Backend is running' });
+});
+
 // Error handler middleware
 app.use(errorHandler);
 
@@ -86,6 +100,14 @@ const PORT = process.env.PORT || 5000;
 
 server.listen(PORT, () => {
   console.log(`Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
+});
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`\n❌ Port ${PORT} is already in use.`);
+    console.error(`   Run this to free it: netstat -ano | findstr :${PORT}`);
+    console.error(`   Then: taskkill /PID <PID> /F\n`);
+    process.exit(1);
+  }
 });
 
 // Handle unhandled promise rejections

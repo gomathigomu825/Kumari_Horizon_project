@@ -18,6 +18,7 @@ const Chatbot = () => {
   const [input, setInput] = useState('');
   const [selectedImage, setSelectedImage] = useState(null);
   const [isTyping, setIsTyping] = useState(false);
+  const [isBackendConnected, setIsBackendConnected] = useState(false);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -25,6 +26,20 @@ const Chatbot = () => {
     sessionStorage.setItem('kumari_chatbot_messages', JSON.stringify(messages));
     scrollToBottom();
   }, [messages, isTyping, isOpen]);
+
+  useEffect(() => {
+    const checkBackendHealth = async () => {
+      try {
+        const response = await axios.get('http://localhost:5000/api/health');
+        if (response.status === 200) {
+          setIsBackendConnected(true);
+        }
+      } catch (error) {
+        setIsBackendConnected(false);
+      }
+    };
+    checkBackendHealth();
+  }, []);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -143,6 +158,11 @@ const Chatbot = () => {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-extrabold text-white text-[22px] block leading-tight tracking-wide drop-shadow-md">AI CHATBOT</span>
+                  {/* Status Indicator */}
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full ${isBackendConnected ? 'bg-green-400' : 'bg-red-400'} shadow-sm border border-white/50`}
+                    title={isBackendConnected ? "Backend Connected" : "Backend Disconnected"}
+                  ></span>
                 </div>
                 <span className="text-[11px] text-white/90 uppercase tracking-widest font-bold flex items-center gap-1.5 mt-1">
                   <Sparkles size={12} className="fill-white" /> Kumari Horizon AI

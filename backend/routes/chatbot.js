@@ -1,8 +1,7 @@
 const express = require('express');
-const { processChat } = require('../controllers/chatbotController');
-
 const router = express.Router();
+const chatbotController = require('../controllers/chatbotController');
 
-router.post('/', processChat);
+router.post('/message', chatbotController.askQuestion);
 
 module.exports = router;

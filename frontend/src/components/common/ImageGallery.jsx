@@ -27,11 +27,11 @@ const ImageGallery = ({ images = [], alt = "Place Image" }) => {
   return (
     <div className="space-y-6">
       {/* Main Image Area */}
-      <div 
+      <div
         className="gallery-main-image-container group h-[250px] md:h-[400px] cursor-pointer"
         onClick={() => setIsLightboxOpen(true)}
       >
-        <AnimatePresence>
+        <AnimatePresence mode="wait">
           <motion.img
             key={currentIndex}
             src={images[currentIndex]}
@@ -40,20 +40,20 @@ const ImageGallery = ({ images = [], alt = "Place Image" }) => {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="absolute inset-0 w-full h-full object-cover"
+            className="w-full h-full object-cover"
           />
         </AnimatePresence>
 
         {/* Navigation Arrows */}
         <div className="absolute inset-0 flex items-center justify-between px-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-          <button 
+          <button
             onClick={handlePrev}
             className="gallery-nav-button pointer-events-auto"
             aria-label="Previous image"
           >
             <ChevronLeft size={28} />
           </button>
-          <button 
+          <button
             onClick={handleNext}
             className="gallery-nav-button pointer-events-auto"
             aria-label="Next image"
@@ -69,7 +69,7 @@ const ImageGallery = ({ images = [], alt = "Place Image" }) => {
           </div>
         </div>
 
-        <button 
+        <button
           className="absolute top-6 right-6 gallery-nav-button p-2"
           onClick={(e) => { e.stopPropagation(); setIsLightboxOpen(true); }}
         >
@@ -87,15 +87,14 @@ const ImageGallery = ({ images = [], alt = "Place Image" }) => {
             <button
               key={idx}
               onClick={() => selectImage(idx)}
-              className={`relative flex-shrink-0 w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden transition-all duration-300 border-2 ${
-                currentIndex === idx 
-                  ? 'thumbnail-active' 
+              className={`relative flex-shrink-0 w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden transition-all duration-300 border-2 ${currentIndex === idx
+                  ? 'thumbnail-active'
                   : 'border-transparent opacity-50 hover:opacity-100 hover:scale-105'
-              }`}
+                }`}
             >
-              <img 
-                src={img} 
-                alt={`${alt} thumbnail ${idx + 1}`} 
+              <img
+                src={img}
+                alt={`${alt} thumbnail ${idx + 1}`}
                 className="w-full h-full object-cover"
                 loading="lazy"
               />
@@ -108,10 +107,10 @@ const ImageGallery = ({ images = [], alt = "Place Image" }) => {
       )}
 
       {/* Lightbox Component */}
-      <Lightbox 
-        isOpen={isLightboxOpen} 
-        onClose={() => setIsLightboxOpen(false)} 
-        images={images} 
+      <Lightbox
+        isOpen={isLightboxOpen}
+        onClose={() => setIsLightboxOpen(false)}
+        images={images}
         currentIndex={currentIndex}
         onIndexChange={setCurrentIndex}
         alt={alt}

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kumari Horizon - Kanyakumari Tourism</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(135deg, #FF6B35, #9b51e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(to right, rgba(26, 11, 46, 0.8), rgba(26, 11, 46, 0.4)), url('https://images.unsplash.com/photo-1548013146-72479768bbaa?auto=format&fit=crop&w=1920') no-repeat center center/cover;
+            height: 100vh;
+        }
+
+        /* Chatbot Icon */
+        .chatbot-icon {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #FF6B35, #9b51e0);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(155, 81, 224, 0.4);
+            z-index: 9999;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: pulse-ring 2s infinite;
+        }
+
+        .chatbot-icon:hover {
+            transform: scale(1.1);
+            animation: none;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.5);
+            }
+
+            70% {
+                box-shadow: 0 0 0 20px rgba(255, 107, 53, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 53, 0);
+            }
+        }
+
+        .chatbot-logo-text {
+            color: white;
+            font-weight: 900;
+            font-size: 20px;
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        /* Chat Window */
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 500px;
+            height: 650px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            display: none;
+            flex-direction: column;
+            z-index: 10000;
+            overflow: hidden;
+            border: 1px solid rgba(155, 81, 224, 0.1);
+            transform-origin: bottom right;
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .chat-window.open {
+            display: flex;
+        }
+
+        @media (max-width: 768px) {
+            .chat-window {
+                width: 100vw;
+                height: 100vh;
+                bottom: 0;
+                right: 0;
+                border-radius: 0;
+            }
+
+            .chatbot-icon {
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+
+        /* Chat Header */
+        .chat-header {
+            background: linear-gradient(135deg, #FF6B35, #9b51e0);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Message Bubbles */
+        .message-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .message-row.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .avatar.bot {
+            background: linear-gradient(135deg, #FF6B35, #9b51e0);
+            color: white;
+        }
+
+        .avatar.user {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            font-size: 15px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .message-row.bot .message-bubble {
+            background: white;
+            color: #334155;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .message-row.user .message-bubble {
+            background: linear-gradient(135deg, #FF6B35, #9b51e0);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-bubble a {
+            color: #9b51e0;
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        .message-row.user .message-bubble a {
+            color: white;
+        }
+
+        /* Typing Animation */
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 14px 18px;
+            background: white;
+            border-radius: 20px;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #e2e8f0;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #cbd5e1;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Input Area */
+        .chat-input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 30px;
+            outline: none;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: #f8fafc;
+        }
+
+        .chat-input:focus {
+            border-color: #9b51e0;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(155, 81, 224, 0.1);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #FF6B35, #9b51e0);
+            color: white;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Hide scrollbar for cleaner look */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+
+    <!-- Navigation -->
+    <nav class="absolute w-full z-50 py-6 px-8 flex justify-between items-center text-white">
+        <div class="text-2xl font-black tracking-tighter flex items-center gap-2">
+            <span class="text-3xl">🌊</span>
+            <span>Kumari <span class="text-gradient font-black">Horizon</span></span>
+        </div>
+        <div class="hidden md:flex gap-8 font-bold text-sm uppercase tracking-widest">
+            <a href="#" class="text-orange-400">Home</a>
+            <a href="#" class="hover:text-orange-400 transition">Stays</a>
+            <a href="#" class="hover:text-orange-400 transition">Places</a>
+            <a href="#" class="hover:text-orange-400 transition">Trip Planner</a>
+            <a href="#" class="hover:text-orange-400 transition">Emergency</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero flex flex-col justify-center items-center px-4 relative">
+        <h1 class="text-6xl md:text-8xl font-black text-white uppercase tracking-tighter text-center mb-6 leading-none">
+            End of the Earth
+        </h1>
+        <p class="text-xl md:text-2xl text-gray-200 text-center max-w-2xl font-medium mb-12">
+            Where three oceans meet. Experience the heritage, nature, and soul of Kanyakumari.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+            <button
+                class="bg-gradient-to-r from-[#FF6B35] to-[#9b51e0] text-white px-8 py-4 rounded-full font-bold uppercase tracking-widest hover:shadow-lg hover:shadow-purple-500/30 transition transform hover:-translate-y-1">
+                Explore Verified Stays →
+            </button>
+            <button
+                class="bg-white/10 backdrop-blur-md border border-white/30 text-white px-8 py-4 rounded-full font-bold uppercase tracking-widest hover:bg-white/20 transition">
+                Plan with AI
+            </button>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div
+        class="max-w-5xl mx-auto -mt-16 relative z-10 bg-white rounded-2xl shadow-2xl p-8 mb-20 flex flex-col md:flex-row gap-6">
+        <div class="flex-1">
+            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Destination</label>
+            <input type="text" placeholder="Where are you going?"
+                class="w-full text-xl font-bold text-gray-800 border-b-2 border-gray-100 pb-2 focus:outline-none focus:border-purple-500 transition-colors">
+        </div>
+        <div class="flex-1">
+            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Check In</label>
+            <input type="date"
+                class="w-full text-xl font-bold text-gray-800 border-b-2 border-gray-100 pb-2 focus:outline-none focus:border-purple-500 transition-colors text-gray-400">
+        </div>
+        <button
+            class="bg-gray-900 text-white px-10 py-4 rounded-xl font-bold uppercase tracking-widest hover:bg-gray-800 transition">
+            Search
+        </button>
+    </div>
+
+    <!-- Featured Section -->
+    <div class="max-w-7xl mx-auto px-8 py-16">
+        <div class="flex justify-between items-end mb-10">
+            <div>
+                <span class="text-gradient font-bold uppercase tracking-widest text-sm">Curated for you</span>
+                <h2 class="text-4xl font-black text-gray-900 mt-2">Verified Experiences</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="rounded-3xl overflow-hidden shadow-xl group cursor-pointer relative">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10"></div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Vivekananda_Rock_Memorial.jpg/800px-Vivekananda_Rock_Memorial.jpg"
+                    class="w-full h-80 object-cover group-hover:scale-110 transition duration-700">
+                <div class="absolute bottom-0 left-0 p-8 z-20">
+                    <h3 class="font-bold text-2xl text-white mb-2">Vivekananda Rock</h3>
+                    <p class="text-gray-300 text-sm">Spiritual island memorial</p>
+                </div>
+            </div>
+            <div class="rounded-3xl overflow-hidden shadow-xl group cursor-pointer relative">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10"></div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Thiruvalluvar_Statue.jpg/800px-Thiruvalluvar_Statue.jpg"
+                    class="w-full h-80 object-cover group-hover:scale-110 transition duration-700">
+                <div class="absolute bottom-0 left-0 p-8 z-20">
+                    <h3 class="font-bold text-2xl text-white mb-2">Thiruvalluvar Statue</h3>
+                    <p class="text-gray-300 text-sm">133ft ocean monument</p>
+                </div>
+            </div>
+            <div class="rounded-3xl overflow-hidden shadow-xl group cursor-pointer relative">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10"></div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Padmanabhapuram_Palace.jpg/800px-Padmanabhapuram_Palace.jpg"
+                    class="w-full h-80 object-cover group-hover:scale-110 transition duration-700">
+                <div class="absolute bottom-0 left-0 p-8 z-20">
+                    <h3 class="font-bold text-2xl text-white mb-2">Padmanabhapuram</h3>
+                    <p class="text-gray-300 text-sm">Historic wooden palace</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-12 text-center mt-20">
+        <p>&copy; 2026 Kumari Horizon. All rights reserved.</p>
+    </footer>
+
+    <!-- Chatbot Widget -->
+    <div class="chatbot-icon" id="chatbotIcon" onclick="toggleChat()">
+        <span class="chatbot-logo-text">🌊KH</span>
+    </div>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center text-2xl">
+                    🤖
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg leading-tight">Kumari Horizon AI</h3>
+                    <span class="text-xs text-white/80 font-medium">Online • Tourism Expert</span>
+                </div>
+            </div>
+            <button
+                class="close-btn hover:bg-white/20 w-10 h-10 rounded-full flex items-center justify-center transition"
+                onclick="toggleChat()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message-row bot" id="welcomeMessage">
+                <div class="avatar bot">🤖</div>
+                <div class="message-bubble">👋 Vanakkam! I'm Kumari Horizon AI Assistant.
+                    Ask me anything about Kanyakumari:
+                    • "Distance to Thirparappu Falls?"
+                    • "Vivekananda Rock timings?"
+                    • "Plan 2 days trip"
+                    • "Best time to visit?"</div>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" id="userInput" class="chat-input" placeholder="Ask me about Kanyakumari..."
+                onkeypress="if(event.key === 'Enter') sendMessage()">
+            <button class="send-btn" onclick="sendMessage()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const chatWindow = document.getElementById('chatWindow');
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const chatIcon = document.getElementById('chatbotIcon');
+
+        function toggleChat() {
+            chatWindow.classList.toggle('open');
+            if (chatWindow.classList.contains('open')) {
+                chatIcon.style.display = 'none';
+                userInput.focus();
+            } else {
+                chatIcon.style.display = 'flex';
+            }
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addMessage(text, sender) {
+            const row = document.createElement('div');
+            row.className = `message-row ${sender}`;
+
+            const avatar = document.createElement('div');
+            avatar.className = `avatar ${sender}`;
+            avatar.textContent = sender === 'bot' ? '🤖' : '👤';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+
+            if (sender === 'bot') {
+                // Convert URLs to actual links
+                const formattedText = text.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
+                bubble.innerHTML = formattedText;
+            } else {
+                bubble.textContent = text;
+            }
+
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+            chatMessages.appendChild(row);
+            scrollToBottom();
+        }
+
+        function showTyping() {
+            const row = document.createElement('div');
+            row.className = 'message-row bot';
+            row.id = 'typingRow';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar bot';
+            avatar.textContent = '🤖';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'typing-indicator';
+            bubble.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+            chatMessages.appendChild(row);
+            scrollToBottom();
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById('typingRow');
+            if (typing) typing.remove();
+        }
+
+        // Exact Hardcoded Answers Map
+        const knowledgeBase = [
+            {
+                keywords: ["how to reach", "reach kanyakumari", "directions to kanyakumari"],
+                answer: "🚗 HOW TO REACH KANYAKUMARI:\n\n🚂 Train: Kanyakumari Express from Chennai (13-14 hours, ₹400-2500)\n\n🚌 Bus: TNSTAC from Chennai (14 hours, ₹1000-1800)\n\n✈️ Flight: To Trivandrum Airport (90 km), then taxi 2 hours ₹2500\n\n🗺️ Directions: https://www.google.com/maps/dir/Chennai/Kanyakumari\n\n📸 See images: https://www.google.com/search?q=Kanyakumari+travel&tbm=isch"
+            },
+            {
+                keywords: ["famous place", "tourist place", "places to visit", "what to see", "famous places"],
+                answer: "🏆 FAMOUS PLACES IN KANYAKUMARI:\n\n1. Vivekananda Rock Memorial - Iconic rock memorial in sea (500m ferry)\n2. Thiruvalluvar Statue - 133ft statue (₹50 combined ticket)\n3. Kanyakumari Beach - Where 3 oceans meet (Free)\n4. Padmanabhapuram Palace - Ancient wooden palace (35km)\n5. Thirparappu Falls - Beautiful waterfall (45km)\n\n🗺️ Maps: https://www.google.com/maps/search/Kanyakumari+famous+places\n\n📸 See images: https://www.google.com/search?q=Kanyakumari+tourist+places&tbm=isch\n\nWhich one interests you? I can give more details!"
+            },
+            {
+                keywords: ["thirparappu falls distance", "distance to thirparappu"],
+                answer: "💦 Thirparappu Falls is 45 km from Kanyakumari (1 hour 15 min drive)\n\n💰 Entry: ₹20 adults, ₹10 children\n⏰ Open: 8:00 AM - 5:00 PM\n💡 Tip: Bring change of clothes - bathing allowed! Best time August-January\n\n🗺️ Maps: https://www.google.com/maps/dir/Kanyakumari/Thirparappu+Falls\n\n📸 Images: https://www.google.com/search?q=Thirparappu+Falls+Kanyakumari&tbm=isch"
+            },
+            {
+                keywords: ["vivekananda rock memorial timings", "vivekananda timings", "rock memorial timings"],
+                answer: "🕉️ Vivekananda Rock Memorial Timings: 7:00 AM - 4:00 PM\n\n📍 Distance: 500m (ferry required)\n🚤 Ferry: ₹50 round trip + ₹10 entry\n💡 Tip: Take first ferry at 7 AM to avoid crowds\n\n🗺️ Maps: https://www.google.com/maps/search/Vivekananda+Rock+Memorial+Kanyakumari\n\n📸 Images: https://www.google.com/search?q=Vivekananda+Rock+Memorial&tbm=isch"
+            },
+            {
+                keywords: ["kanyakumari beach distance", "beach distance", "distance to beach"],
+                answer: "🏖️ Kanyakumari Beach is 0 km - right in town center! Walking distance.\n\n💰 Entry: Free\n⏰ Best time: Sunrise 6 AM or Sunset 6 PM\n💡 Tip: Watch sunrise from View Point near Gandhi Mandapam\n\n🗺️ Maps: https://www.google.com/maps/search/Kanyakumari+Beach\n\n📸 Images: https://www.google.com/search?q=Kanyakumari+Beach+sunrise&tbm=isch"
+            },
+            {
+                keywords: ["padmanabhapuram palace entry fee", "palace fee", "padmanabhapuram fee", "palace ticket"],
+                answer: "🏛️ Padmanabhapuram Palace Entry Fee: ₹50 adults, ₹20 children\n\n📍 Distance: 35 km from Kanyakumari (1 hour drive)\n⏰ Open: 9:00 AM - 4:30 PM (Closed Monday)\n💡 Tip: Hire guide inside (₹300) for history of secret chambers\n\n🗺️ Maps: https://www.google.com/maps/dir/Kanyakumari/Padmanabhapuram+Palace\n\n📸 Images: https://www.google.com/search?q=Padmanabhapuram+Palace+Kerala&tbm=isch"
+            },
+            {
+                keywords: ["sunrise time tomorrow", "sunrise time", "when is sunrise"],
+                answer: "🌅 SUNRISE TIMINGS:\n\n• Summer (Mar-May): 6:00 AM\n• Winter (Oct-Feb): 6:30 AM\n• Monsoon (Jun-Sep): 6:10 AM\n\nBest spot: View Point near Kanyakumari Beach\n\n📸 Sunrise photos: https://www.google.com/search?q=Kanyakumari+sunrise&tbm=isch\n\nSet your alarm! ⏰"
+            },
+            {
+                keywords: ["best time to visit kanyakumari", "best time to visit", "when to visit"],
+                answer: "📅 BEST TIME: October to March (20-30°C, pleasant)\n\n✅ Clear skies, perfect for sunrise/sunset\n✅ Ideal for sightseeing\n✅ Beach weather perfect\n\n⚠️ Avoid: April-May (very hot 35°C+)\n💧 Monsoon (June-Sep): Great for waterfalls!\n\n🗺️ Plan your trip: https://www.google.com/maps/search/Kanyakumari\n\n📸 See why: https://www.google.com/search?q=Kanyakumari+in+winter&tbm=isch"
+            },
+            {
+                keywords: ["2 days trip plan kanyakumari", "2 days trip plan", "plan 2 days trip", "two days trip", "2 day itinerary", "2 days trip"],
+                answer: "🗓️ 2-DAY KANYAKUMARI ITINERARY\n\nDAY 1:\n🌅 5:45 AM - Sunrise at View Point\n🛕 8:00 AM - Vivekananda Rock + Thiruvalluvar Statue (₹100 ferry)\n🏖️ 12:00 PM - Kanyakumari Beach\n🌅 6:00 PM - Sunset at Beach\n\nDAY 2:\n💦 8:00 AM - Thirparappu Falls (45 km)\n🏛️ 3:00 PM - Padmanabhapuram Palace (35 km, closed Monday)\n\n💰 Budget: ₹2500-3500 per person\n\n🗺️ Route: https://www.google.com/maps/dir/Kanyakumari/Thirparappu+Falls/Padmanabhapuram+Palace\n\n📸 All places: https://www.google.com/search?q=Kanyakumari+trip+places&tbm=isch"
+            },
+            {
+                keywords: ["sanguthurai beach", "sanguthurai"],
+                answer: "🏝️ Sanguthurai Beach - peaceful beach, less crowded\n\n📍 Distance: 7 km from Kanyakumari (15 min drive)\n💰 Entry: Free\n💡 Tip: Better for sunset than sunrise\n\n🗺️ Maps: https://www.google.com/maps/dir/Kanyakumari/Sanguthurai+Beach\n\n📸 Images: https://www.google.com/search?q=Sanguthurai+Beach+Kanyakumari&tbm=isch"
+            },
+            {
+                keywords: ["emergency contact number", "emergency", "police number", "help", "ambulance", "contact number"],
+                answer: "🚨 EMERGENCY CONTACTS:\n\nPolice: 100\nAmbulance: 108\nTourist Helpline: 1800-425-31111\nKanyakumari Police: 04652-246222\n\n🏥 Nearest Hospital: Government Hospital Kanyakumari\n\n📍 Location: https://www.google.com/maps/search/hospital+near+Kanyakumari\n\nStay safe! Save these numbers."
+            }
+        ];
+
+        function getBotResponse(query) {
+            const q = query.toLowerCase();
+
+            // Look for exact/partial match in keywords
+            for (let item of knowledgeBase) {
+                if (item.keywords.some(keyword => q.includes(keyword))) {
+                    return item.answer;
+                }
+            }
+
+            // Default fallback response
+            return "🌊 I'm still learning about that! Try asking me:\n• 'Thirparappu Falls distance'\n• 'Vivekananda Rock timings' \n• 'Plan 2 days trip'\n• 'Best time to visit'\n• 'How to reach Kanyakumari'";
+        }
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            userInput.value = '';
+
+            showTyping();
+
+            setTimeout(() => {
+                removeTyping();
+                const response = getBotResponse(text);
+                addMessage(response, 'bot');
+            }, 800);
+        }
+    </script>
+</body>
+
+</html>

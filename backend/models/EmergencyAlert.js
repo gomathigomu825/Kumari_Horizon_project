@@ -1,31 +1,30 @@
 const mongoose = require('mongoose');
 
 const emergencyAlertSchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.ObjectId,
-    ref: 'User',
-    required: true,
-  },
   location: {
-    lat: { type: Number, required: true },
-    lng: { type: Number, required: true },
+    lat: {
+      type: Number,
+      required: true
+    },
+    lng: {
+      type: Number,
+      required: true
+    }
   },
   status: {
     type: String,
-    enum: ['active', 'resolved', 'false-alarm'],
-    default: 'active',
+    enum: ['active', 'resolved'],
+    default: 'active'
   },
   timestamp: {
     type: Date,
-    default: Date.now,
+    default: Date.now
   },
-  resolutionNotes: String,
-  respondedBy: {
-    type: mongoose.Schema.ObjectId,
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-  },
-}, {
-  timestamps: true,
+    required: false
+  }
 });
 
 module.exports = mongoose.model('EmergencyAlert', emergencyAlertSchema);

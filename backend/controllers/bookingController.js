@@ -8,51 +8,63 @@ const razorpay = require('../config/razorpay');
 // @route   POST /api/bookings
 // @access  Private
 exports.createBooking = asyncHandler(async (req, res, next) => {
-  const { accommodationId, checkIn, checkOut, guests } = req.body;
+  const { accommodationId, checkIn, checkOut, guests, rooms, whatsappConfirmation, itemName, itemImage, itemLocation, finalTotal } = req.body;
+  const mongoose = require('mongoose');
 
-  const accommodation = await Accommodation.findById(accommodationId);
+  // Map frontend accommodationId to itemId and itemType
+  const itemType = 'Hotel';
+  const itemId = String(accommodationId);
 
-  if (!accommodation) {
-    return next(new ErrorResponse(`Accommodation not found with id of ${accommodationId}`, 404));
+  // Check if itemId is a valid MongoDB ObjectId
+  let hotel = null;
+  if (mongoose.Types.ObjectId.isValid(itemId)) {
+    try {
+      hotel = await require('../models/Hotel').findById(itemId);
+    } catch (e) {
+      console.error('Hotel lookup failed:', e.message);
+    }
   }
 
-  // Calculate nights
-  const checkInDate = new Date(checkIn);
-  const checkOutDate = new Date(checkOut);
-  const diffTime = Math.abs(checkOutDate - checkInDate);
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  let calculatedTotal = finalTotal; // Safely use frontend total if static data
 
-  if (diffDays <= 0) {
-    return next(new ErrorResponse('Check-out date must be after check-in date', 400));
+  // If it is a real DB hotel, we recalculate securely on the server
+  if (hotel) {
+    let basePrice = hotel.discountedPrice || hotel.pricePerNight || 1000;
+    const checkInDate = new Date(checkIn);
+    const checkOutDate = new Date(checkOut);
+    const diffTime = Math.abs(checkOutDate - checkInDate);
+    const nights = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+
+    const safeRooms = rooms || 1;
+    const baseTotal = basePrice * nights * safeRooms;
+    const tax = baseTotal * 0.18;
+    calculatedTotal = baseTotal + tax;
   }
 
-  const totalPrice = diffDays * accommodation.pricePerNight;
-
-  // Create Razorpay Order
-  const options = {
-    amount: totalPrice * 100, // in paise
-    currency: 'INR',
-    receipt: `receipt_${Date.now()}`,
-  };
-
-  const order = await razorpay.orders.create(options);
+  if (!calculatedTotal) {
+    return next(new ErrorResponse('Could not determine price for this booking', 400));
+  }
 
   const booking = await Booking.create({
     user: req.user.id,
-    accommodationId,
+    itemType,
+    itemId,
+    itemName,
+    itemImage,
+    itemLocation,
     checkIn,
     checkOut,
     guests,
-    totalPrice,
-    razorpayOrderId: order.id,
+    totalPrice: calculatedTotal,
+    whatsappConfirmation,
     status: 'pending',
+    paymentStatus: 'unpaid'
   });
 
   res.status(201).json({
     success: true,
     data: {
       booking,
-      order,
     },
   });
 });
@@ -62,7 +74,6 @@ exports.createBooking = asyncHandler(async (req, res, next) => {
 // @access  Private
 exports.getMyBookings = asyncHandler(async (req, res, next) => {
   const bookings = await Booking.find({ user: req.user.id })
-    .populate('accommodationId', 'name images address')
     .sort('-createdAt');
 
   res.status(200).json({
@@ -77,8 +88,7 @@ exports.getMyBookings = asyncHandler(async (req, res, next) => {
 // @access  Private
 exports.getBooking = asyncHandler(async (req, res, next) => {
   const booking = await Booking.findById(req.params.id)
-    .populate('user', 'name email')
-    .populate('accommodationId');
+    .populate('user', 'name email');
 
   if (!booking) {
     return next(new ErrorResponse(`Booking not found with id of ${req.params.id}`, 404));
@@ -132,7 +142,6 @@ exports.cancelBooking = asyncHandler(async (req, res, next) => {
 exports.getBookings = asyncHandler(async (req, res, next) => {
   const bookings = await Booking.find()
     .populate('user', 'name email')
-    .populate('accommodationId', 'name')
     .sort('-createdAt');
 
   res.status(200).json({

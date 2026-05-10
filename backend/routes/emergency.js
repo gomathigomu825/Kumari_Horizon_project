@@ -1,17 +1,30 @@
 const express = require('express');
-const {
-  triggerSOS,
-  getAlerts,
-  resolveAlert,
-} = require('../controllers/emergencyController');
-
 const router = express.Router();
+const EmergencyAlert = require('../models/EmergencyAlert');
 
-const { protect, authorize } = require('../middleware/auth');
+// POST /api/emergency
+router.post('/', async (req, res) => {
+  try {
+    const { lat, lng } = req.body;
 
-router.post('/sos', protect, triggerSOS);
+    if (!lat || !lng) {
+      return res.status(400).json({ error: 'Location coordinates are required' });
+    }
 
-router.get('/alerts', protect, authorize('admin', 'staff'), getAlerts);
-router.put('/alerts/:id', protect, authorize('admin', 'staff'), resolveAlert);
+    const alert = new EmergencyAlert({
+      location: { lat, lng }
+    });
+
+    await alert.save();
+
+    res.status(201).json({
+      message: 'Emergency alert received. Help is on the way.',
+      alertId: alert._id
+    });
+  } catch (error) {
+    console.error('Error processing emergency alert:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
 
 module.exports = router;
