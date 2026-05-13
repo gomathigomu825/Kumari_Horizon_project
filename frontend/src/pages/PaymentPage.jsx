@@ -8,6 +8,7 @@ import TrustBadges from '../components/payment/TrustBadges';
 import StickySummary from '../components/booking/StickySummary';
 import Loader from '../components/common/Loader';
 import { ArrowLeft, MessageCircle, Lock, ShieldCheck } from 'lucide-react';
+import { initializePayment } from '../components/payment/PaymentGateway';
 
 const PaymentPage = () => {
     const { id } = useParams();
@@ -38,6 +39,7 @@ const PaymentPage = () => {
 
     const handlePayment = async () => {
         setLoading(true);
+
         try {
             const { data } = await axios.post('/api/bookings', {
                 accommodationId: stay._id || stay.id,
@@ -51,58 +53,16 @@ const PaymentPage = () => {
 
             const booking = data.data.booking;
 
-            // 2. Create Razorpay Order
-            const orderRes = await axios.post('/api/payment/create-order', {
-                bookingId: booking._id
+            await initializePayment({
+                booking,
+                user,
+                onSuccess: (bookingId) => {
+                    navigate(`/booking-confirmation/${bookingId}`);
+                },
+                onDismiss: () => {
+                    setLoading(false);
+                }
             });
-
-            const order = orderRes.data.order;
-
-            // 3. Open Razorpay Modal
-            const options = {
-                key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-                amount: order.amount,
-                currency: order.currency,
-                name: "Kumari Horizon",
-                description: `Booking for ${stay.name}`,
-                order_id: order.id,
-                handler: async (response) => {
-                    try {
-                        const verifyRes = await axios.post('/api/payment/verify', {
-                            ...response,
-                            bookingId: booking._id,
-                        });
-                        if (verifyRes.data.success) {
-                            toast.success('Payment Successful! Booking Confirmed.');
-                            navigate(`/booking-confirmation/${booking._id}`);
-                        }
-                    } catch (err) {
-                        toast.error('Payment verification failed');
-                    }
-                },
-                modal: {
-                    ondismiss: function () {
-                        setLoading(false);
-                    }
-                },
-                prefill: {
-                    name: user?.name || 'Guest',
-                    email: user?.email || 'guest@example.com',
-                    contact: user?.phone || '9999999999',
-                },
-                theme: {
-                    color: "#0077B6",
-                },
-            };
-
-            const rzp = new window.Razorpay(options);
-
-            rzp.on('payment.failed', function (response) {
-                toast.error(`Payment Failed: ${response.error.description}`);
-                setLoading(false);
-            });
-
-            rzp.open();
 
         } catch (err) {
             toast.error(err.response?.data?.error || 'Booking failed');

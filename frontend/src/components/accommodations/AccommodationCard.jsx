@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Star, MapPin, ShieldCheck, ArrowRight, CheckCircle, Wifi, Coffee, Car, Wind, Waves, Flame, AlertTriangle, Compass } from 'lucide-react';
+import { Star, MapPin, ShieldCheck, ArrowRight, CheckCircle, Wifi, Coffee, Car, Wind, Waves, Flame, AlertTriangle, Compass, Navigation, Camera } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import ImageModal from '../common/ImageModal';
 
 const getAmenityIcon = (amenity) => {
   if (!amenity) return null;
@@ -18,6 +19,13 @@ const getAmenityIcon = (amenity) => {
 };
 
 const AccommodationCard = ({ stay }) => {
+  const [imageModalOpen, setImageModalOpen]   = useState(false);
+  const [imageModalIndex, setImageModalIndex] = useState(0);
+
+  const cardImages = stay.images?.length ? stay.images : stay.imageUrl ? [stay.imageUrl] : ['https://images.unsplash.com/photo-1542314831-068cd1dbfeeb'];
+
+  const openImage = (idx = 0) => { setImageModalIndex(idx); setImageModalOpen(true); };
+
   return (
     <motion.div
       layout
@@ -26,13 +34,23 @@ const AccommodationCard = ({ stay }) => {
       viewport={{ once: true }}
       className="group bg-white dark:bg-slate-900 rounded-[2.5rem] overflow-hidden border border-slate-100 dark:border-slate-800 transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 flex flex-col h-full"
     >
-      <div className="relative h-64 overflow-hidden">
+      <div
+        className="relative h-64 overflow-hidden cursor-pointer group/img"
+        onClick={() => openImage(0)}
+        title="Click to view photos"
+      >
         <img
-          src={stay.imageUrl || (stay.images && stay.images[0]) || "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb"}
+          src={stay.imageUrl || cardImages[0]}
           alt={stay.name}
-          className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+          className="w-full h-full object-cover transition-transform duration-1000 group-hover/img:scale-110"
           loading="lazy"
         />
+        {/* Hover overlay with camera icon */}
+        <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/30 transition-all duration-300 flex items-center justify-center">
+          <div className="opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 bg-white/90 p-3 rounded-2xl shadow-xl">
+            <Camera size={22} className="text-primary" />
+          </div>
+        </div>
 
         <div className="absolute top-4 left-4 flex flex-col gap-2 z-10">
           {stay.tags?.isLuxury && (
@@ -43,6 +61,12 @@ const AccommodationCard = ({ stay }) => {
           <div className="bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-xl text-[10px] font-black uppercase text-white tracking-widest border border-white/20 self-start">
             {stay.type}
           </div>
+          {stay.distance !== undefined && (
+            <div className="bg-indigo-600/90 backdrop-blur-md text-white px-3 py-1.5 rounded-xl shadow-lg border border-white/20 self-start flex items-center gap-1.5">
+              <Navigation size={10} />
+              <span className="text-[10px] font-black uppercase tracking-widest">{stay.distance} km away</span>
+            </div>
+          )}
           {stay.nearbyAttractions && stay.nearbyAttractions.length > 0 && (
             <div className="bg-primary/90 backdrop-blur-md text-white px-3 py-1.5 rounded-xl shadow-lg border border-white/20 self-start flex items-center gap-1.5">
               <Compass size={10} />
@@ -123,6 +147,13 @@ const AccommodationCard = ({ stay }) => {
           </Link>
         </div>
       </div>
+      {/* Image Modal */}
+      <ImageModal
+        images={cardImages}
+        initialIndex={imageModalIndex}
+        isOpen={imageModalOpen}
+        onClose={() => setImageModalOpen(false)}
+      />
     </motion.div>
   );
 };

@@ -79,3 +79,13 @@
 .animate-ping-slow {
   animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
+
+/* Smooth scrolling behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Scroll margin for sticky header offset */
+.scroll-mt-32 {
+  scroll-margin-top: 120px;
+}

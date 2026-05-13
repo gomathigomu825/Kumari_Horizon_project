@@ -15,7 +15,7 @@ const CultureGallery = () => {
 
   return (
     <div className="py-20 bg-white" id="gallery">
-      <div className="container mx-auto px-4 max-w-7xl">
+      <div className="container mx-auto px-4 max-w-screen-2xl">
         <div className="text-center mb-12">
           <h2 className="text-4xl font-bold text-gray-900 mb-4">Visual Journey</h2>
           <div className="w-24 h-1 bg-blue-500 mx-auto rounded-full mb-6"></div>

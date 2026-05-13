@@ -21,7 +21,7 @@ const EtiquetteTips = () => {
 
   return (
     <div className="py-20 bg-amber-50">
-      <div className="container mx-auto px-4 max-w-5xl">
+      <div className="container mx-auto px-4 max-w-screen-2xl">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Cultural Etiquette Tips</h2>
           <div className="w-24 h-1 bg-amber-500 mx-auto rounded-full mb-6"></div>

@@ -16,11 +16,11 @@ const FestivalCalendar = () => {
 
   return (
     <div className="py-20 bg-white" id="festivals">
-      <div className="container mx-auto px-4 max-w-7xl">
+      <div className="container mx-auto px-4 max-w-screen-2xl">
         <div className="text-center mb-12">
           <h2 className="text-4xl font-bold text-gray-900 mb-4">Festival Calendar</h2>
           <div className="w-24 h-1 bg-purple-500 mx-auto rounded-full mb-6"></div>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-4xl mx-auto">
             Plan your visit around these vibrant celebrations to experience the true essence of Kanniyakumari.
           </p>
         </div>
@@ -62,23 +62,36 @@ const FestivalCalendar = () => {
 
               {/* Content Box */}
               <div className={`w-full md:w-5/12 pl-8 md:pl-0 ${index % 2 === 0 ? 'md:pr-12 md:text-right' : 'md:pl-12 text-left'}`}>
-                <div 
-                  className="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-shadow cursor-pointer relative group"
-                  onClick={() => setSelectedFestival(fest)}
-                >
-                  <div className={`absolute top-0 w-1/2 h-1 bg-purple-500 rounded-t-2xl ${index % 2 === 0 ? 'right-0' : 'left-0'}`}></div>
-                  
-                  <span className="text-sm font-bold text-purple-600 uppercase tracking-wider block mb-2">
-                    {fest.month} • {fest.date}
-                  </span>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">{fest.name}</h3>
-                  <p className="text-gray-600 mb-4">{fest.description}</p>
-                  
-                  <div className={`flex items-center text-sm font-medium text-purple-600 group-hover:text-purple-800 transition-colors ${index % 2 === 0 ? 'md:justify-end' : 'justify-start'}`}>
-                    <FaInfoCircle className="mr-2" />
-                    View Details
+                  <div 
+                    className="bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-shadow cursor-pointer relative group overflow-hidden"
+                    onClick={() => setSelectedFestival(fest)}
+                  >
+                    {fest.imageUrl && (
+                      <div className="h-48 overflow-hidden relative">
+                        <img 
+                          src={fest.imageUrl} 
+                          alt={fest.name}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                      </div>
+                    )}
+                    
+                    <div className="p-6">
+                      <div className={`absolute top-0 w-1/2 h-1 bg-purple-500 rounded-t-2xl ${index % 2 === 0 ? 'right-0' : 'left-0'}`}></div>
+                      
+                      <span className="text-sm font-bold text-purple-600 uppercase tracking-wider block mb-2">
+                        {fest.month} • {fest.date}
+                      </span>
+                      <h3 className="text-2xl font-bold text-gray-900 mb-3">{fest.name}</h3>
+                      <p className="text-gray-600 mb-4 line-clamp-2">{fest.description}</p>
+                      
+                      <div className={`flex items-center text-sm font-medium text-purple-600 group-hover:text-purple-800 transition-colors ${index % 2 === 0 ? 'md:justify-end' : 'justify-start'}`}>
+                        <FaInfoCircle className="mr-2" />
+                        View Details
+                      </div>
+                    </div>
                   </div>
-                </div>
               </div>
             </motion.div>
           ))}

@@ -8,7 +8,7 @@ const bookingSchema = new mongoose.Schema({
   },
   itemType: {
     type: String,
-    enum: ['Hotel', 'Place'],
+    enum: ['Hotel', 'Place', 'Experience'],
     required: true
   },
   itemId: {

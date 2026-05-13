@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle, Download, Share2, MapPin, Calendar, Clock, Users } from 'lucide-react';
 import Loader from '../components/common/Loader';
 import { toast } from 'react-hot-toast';
+import { generateBookingPDF } from '../utils/pdfGenerator';
 
 const BookingConfirmation = () => {
     const { id } = useParams();
@@ -26,6 +27,34 @@ const BookingConfirmation = () => {
         };
         fetchBooking();
     }, [id, navigate]);
+
+    const handleDownloadPDF = async () => {
+        if (!booking) return;
+        
+        const success = await generateBookingPDF(booking);
+        if (success) {
+            toast.success('PDF downloaded successfully!');
+        } else {
+            toast.error('Failed to generate PDF. Please try again.');
+        }
+    };
+
+    const handleWhatsAppShare = () => {
+        if (!booking) return;
+
+        const hotelName = booking.itemName || 'Kumari Horizon Destination';
+        const checkIn = new Date(booking.checkIn).toLocaleDateString();
+        const checkOut = new Date(booking.checkOut).toLocaleDateString();
+        const bookingId = booking.ticketNumber || booking._id;
+
+        const message = `*My Booking Confirmation* 🏨\n\nI've booked my stay at *${hotelName}*!\n\n📅 *Check-In:* ${checkIn}\n📅 *Check-Out:* ${checkOut}\n👥 *Guests:* ${booking.guests}\n🎫 *Booking ID:* ${bookingId}\n\nBooked via Kumari Horizon! 🌅`;
+
+        // Encode the message for a URL
+        const encodedMessage = encodeURIComponent(message);
+        
+        // Open WhatsApp intent
+        window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
+    };
 
     if (loading) return <Loader />;
 
@@ -92,10 +121,10 @@ const BookingConfirmation = () => {
                 </div>
 
                 <div className="mt-8 flex flex-wrap gap-4 justify-center">
-                    <button className="btn-primary py-4 px-8 flex gap-2">
+                    <button onClick={handleDownloadPDF} className="btn-primary py-4 px-8 flex gap-2">
                         <Download size={20} /> Download PDF
                     </button>
-                    <button className="btn-secondary py-4 px-8 bg-[#25D366] text-white hover:bg-[#128C7E] shadow-none flex gap-2 items-center font-bold">
+                    <button onClick={handleWhatsAppShare} className="btn-secondary py-4 px-8 bg-[#25D366] text-white hover:bg-[#128C7E] shadow-none flex gap-2 items-center font-bold">
                         <Share2 size={20} /> Share via WhatsApp
                     </button>
                     <button onClick={() => navigate('/dashboard')} className="btn-secondary py-4 px-8 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700 shadow-none">

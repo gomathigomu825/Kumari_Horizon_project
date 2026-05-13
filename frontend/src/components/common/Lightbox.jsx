@@ -1,96 +1,141 @@
 import React, { useEffect } from 'react';
-import { X, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const Lightbox = ({ isOpen, onClose, images, currentIndex, onIndexChange, alt }) => {
-  // Prevent scrolling when lightbox is open
+/**
+ * Medium-sized image modal (not fullscreen).
+ * Supports two calling conventions:
+ *   1. Controlled:  isOpen + onIndexChange
+ *   2. Conditional: parent wraps in {condition && <Lightbox>} — isOpen defaults to true
+ *   3. onNext / onPrev callbacks (HotelBooking.jsx style)
+ */
+const Lightbox = ({
+  isOpen = true,
+  onClose,
+  images = [],
+  currentIndex = 0,
+  onIndexChange,
+  onNext,
+  onPrev,
+  alt = 'Image',
+}) => {
+  // Lock body scroll while open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => { document.body.style.overflow = 'unset'; };
-  }, [isOpen]);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev || 'unset'; };
+  }, []);
 
-  if (!isOpen) return null;
+  // Don't render if explicitly closed or no images
+  if (isOpen === false || !images.length) return null;
 
   const handleNext = (e) => {
     e?.stopPropagation();
-    onIndexChange(currentIndex === images.length - 1 ? 0 : currentIndex + 1);
+    if (onNext) onNext();
+    else if (onIndexChange)
+      onIndexChange(currentIndex === images.length - 1 ? 0 : currentIndex + 1);
   };
 
   const handlePrev = (e) => {
     e?.stopPropagation();
-    onIndexChange(currentIndex === 0 ? images.length - 1 : currentIndex - 1);
+    if (onPrev) onPrev();
+    else if (onIndexChange)
+      onIndexChange(currentIndex === 0 ? images.length - 1 : currentIndex - 1);
+  };
+
+  const goTo = (idx, e) => {
+    e?.stopPropagation();
+    if (onIndexChange) onIndexChange(idx);
   };
 
   return (
     <AnimatePresence>
+      {/* Backdrop */}
       <motion.div
+        key="lb-backdrop"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[999] lightbox-backdrop flex items-center justify-center p-4 md:p-10"
+        className="fixed inset-0 z-[999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
         onClick={onClose}
       >
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-6 right-6 p-3 bg-white/10 text-white rounded-full hover:bg-white/20 transition-all z-[1001] backdrop-blur-md border border-white/20"
+        {/* ── Modal Card (medium-sized, not fullscreen) ── */}
+        <motion.div
+          key="lb-card"
+          initial={{ scale: 0.9, opacity: 0, y: 20 }}
+          animate={{ scale: 1,   opacity: 1, y: 0  }}
+          exit  ={{ scale: 0.9, opacity: 0, y: 20  }}
+          transition={{ type: 'spring', damping: 26, stiffness: 300 }}
+          onClick={(e) => e.stopPropagation()}
+          className="relative bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl w-full"
+          style={{ maxWidth: '820px', maxHeight: '80vh', display: 'flex', flexDirection: 'column' }}
         >
-          <X size={24} />
-        </button>
+          {/* Close button */}
+          <button
+            onClick={onClose}
+            className="absolute top-3 right-3 z-20 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-all"
+          >
+            <X size={18} />
+          </button>
 
-        <div className="relative w-full h-full flex flex-col items-center justify-center gap-8">
-          {/* Main Content Area */}
-          <div className="relative flex items-center justify-center w-full h-full max-w-6xl max-h-[80vh]">
-            <button
-              onClick={handlePrev}
-              className="absolute left-0 md:-left-16 p-4 bg-white/5 text-white rounded-full hover:bg-white/15 transition-all z-[1001] backdrop-blur-sm hidden md:block"
-            >
-              <ChevronLeft size={32} />
-            </button>
-
+          {/* ── Image area ── */}
+          <div
+            className="relative bg-slate-100 dark:bg-slate-800 flex items-center justify-center"
+            style={{ flex: '1 1 auto', minHeight: 0, maxHeight: '65vh' }}
+          >
             <motion.img
               key={currentIndex}
               src={images[currentIndex]}
-              alt={`${alt} zoomed ${currentIndex + 1}`}
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: -20 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="max-w-full max-h-full object-contain rounded-2xl lightbox-image"
-              onClick={(e) => e.stopPropagation()}
+              alt={`${alt} ${currentIndex + 1}`}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.2 }}
+              className="w-full h-full object-contain"
+              style={{ maxHeight: '65vh', display: 'block' }}
+              onError={(e) => { e.target.style.display = 'none'; }}
             />
 
-            <button
-              onClick={handleNext}
-              className="absolute right-0 md:-right-16 p-4 bg-white/5 text-white rounded-full hover:bg-white/15 transition-all z-[1001] backdrop-blur-sm hidden md:block"
-            >
-              <ChevronRight size={32} />
-            </button>
+            {/* Prev / Next arrows */}
+            {images.length > 1 && (
+              <>
+                <button
+                  onClick={handlePrev}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 bg-black/40 text-white rounded-full hover:bg-black/65 transition-all shadow-lg"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <button
+                  onClick={handleNext}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 bg-black/40 text-white rounded-full hover:bg-black/65 transition-all shadow-lg"
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </>
+            )}
           </div>
 
-          {/* Footer Info */}
-          <div className="flex flex-col items-center gap-4 text-white">
-            <p className="text-sm font-black uppercase tracking-widest opacity-80">
-              {alt} • {currentIndex + 1} / {images.length}
+          {/* ── Footer bar ── */}
+          <div className="px-6 py-3 flex items-center justify-between bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex-shrink-0">
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              {alt} &nbsp;·&nbsp; {currentIndex + 1} / {images.length}
             </p>
-            
-            <div className="flex gap-2">
+
+            {/* Dot indicators */}
+            <div className="flex gap-1.5 items-center">
               {images.map((_, idx) => (
                 <button
                   key={idx}
-                  onClick={(e) => { e.stopPropagation(); onIndexChange(idx); }}
+                  onClick={(e) => goTo(idx, e)}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
-                    currentIndex === idx ? 'w-10 bg-primary' : 'w-2 bg-white/20 hover:bg-white/40'
+                    currentIndex === idx
+                      ? 'w-8 bg-primary'
+                      : 'w-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300'
                   }`}
                 />
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       </motion.div>
     </AnimatePresence>
   );

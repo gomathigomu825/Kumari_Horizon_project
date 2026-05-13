@@ -1,13 +1,17 @@
 const express = require('express');
 const {
+  createOrder,
   verifyPayment,
   paymentWebhook,
+  getRazorpayKey
 } = require('../controllers/paymentController');
 
 const router = express.Router();
 
 const { protect } = require('../middleware/auth');
 
+router.get('/key', getRazorpayKey);
+router.post('/create-order', protect, createOrder);
 router.post('/verify', protect, verifyPayment);
 router.post('/webhook', paymentWebhook);
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, SlidersHorizontal, Map as MapIcon, Grid as GridIcon, X, Filter, LayoutGrid, Heart, Sparkles } from 'lucide-react';
+import { Search, SlidersHorizontal, Map as MapIcon, Grid as GridIcon, X, Filter, LayoutGrid, Heart, Sparkles, Navigation } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 import { accommodationsData } from '../data/accommodationsData';
@@ -9,6 +9,16 @@ import { placesService } from '../services/placesService';
 import AccommodationCard from '../components/accommodations/AccommodationCard';
 import FilterSidebar from '../components/accommodations/FilterSidebar';
 import SearchBar from '../components/places/SearchBar';
+
+const calculateDistance = (lat1, lon1, lat2, lon2) => {
+  if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return parseFloat((R * c).toFixed(1));
+};
 
 const Accommodations = () => {
   const [accommodations, setAccommodations] = useState([]);
@@ -22,6 +32,47 @@ const Accommodations = () => {
     tribalOnly: false,
     search: ''
   });
+
+  const [userLocation, setUserLocation] = useState(null);
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationError, setLocationError] = useState(null);
+  const [distanceFilter, setDistanceFilter] = useState('All');
+
+  const handleUseLocation = () => {
+    setLocationLoading(true);
+    setLocationError(null);
+    if (!navigator.geolocation) {
+      setLocationError("Geolocation is not supported by your browser");
+      setLocationLoading(false);
+      return;
+    }
+    
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude
+        });
+        setLocationLoading(false);
+        toast.success("Location retrieved successfully!");
+      },
+      (error) => {
+        setLocationLoading(false);
+        let errorMsg = "Unable to retrieve your location";
+        if (error.code === error.PERMISSION_DENIED) errorMsg = "Location permission denied";
+        else if (error.code === error.POSITION_UNAVAILABLE) errorMsg = "Location information unavailable";
+        else if (error.code === error.TIMEOUT) errorMsg = "Location request timed out";
+        setLocationError(errorMsg);
+        toast.error(errorMsg);
+      }
+    );
+  };
+
+  const handleResetLocation = () => {
+    setUserLocation(null);
+    setDistanceFilter('All');
+    setLocationError(null);
+  };
 
   useEffect(() => {
     const fetchAcc = async () => {
@@ -42,6 +93,13 @@ const Accommodations = () => {
   useEffect(() => {
     let result = [...accommodations];
 
+    if (userLocation) {
+       result = result.map(a => {
+         const dist = calculateDistance(userLocation.lat, userLocation.lng, a.location?.lat, a.location?.lng);
+         return { ...a, distance: dist };
+       });
+    }
+
     if (filters.search) {
       result = result.filter(a => 
         a.name.toLowerCase().includes(filters.search.toLowerCase()) ||
@@ -59,8 +117,15 @@ const Accommodations = () => {
       result = result.filter(a => a.isTribalOwned);
     }
 
+    if (userLocation) {
+       if (distanceFilter !== 'All') {
+         result = result.filter(a => a.distance <= distanceFilter);
+       }
+       result.sort((a, b) => a.distance - b.distance);
+    }
+
     setFilteredAcc(result);
-  }, [filters, accommodations]);
+  }, [filters, accommodations, userLocation, distanceFilter]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
@@ -104,14 +169,62 @@ const Accommodations = () => {
 
         {/* Results Grid */}
         <main className="lg:col-span-9 space-y-8">
-          <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-100 dark:border-slate-800">
-             <p className="text-sm font-bold text-slate-400 uppercase tracking-widest pl-4">
-               Showing <span className="text-primary">{filteredAcc.length}</span> verified stays
-             </p>
-             <div className="flex items-center gap-2">
-                <button className="p-2 text-primary bg-primary/10 rounded-xl"><GridIcon size={20}/></button>
-                <button className="p-2 text-slate-400 hover:text-slate-600"><MapIcon size={20}/></button>
+          <div className="flex flex-col gap-4 bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-100 dark:border-slate-800">
+             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+               <p className="text-sm font-bold text-slate-400 uppercase tracking-widest pl-4">
+                 Showing <span className="text-primary">{filteredAcc.length}</span> verified stays
+               </p>
+               <div className="flex items-center gap-4">
+                  {!userLocation ? (
+                    <button 
+                      onClick={handleUseLocation}
+                      disabled={locationLoading}
+                      className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary hover:bg-primary/20 rounded-xl font-bold text-sm transition-colors disabled:opacity-50"
+                    >
+                      {locationLoading ? (
+                        <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <Navigation size={16} />
+                      )}
+                      Use My Location
+                    </button>
+                  ) : (
+                    <button 
+                      onClick={handleResetLocation}
+                      className="flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl font-bold text-sm transition-colors"
+                    >
+                      <X size={16} />
+                      Clear Location
+                    </button>
+                  )}
+                  <div className="flex items-center gap-2 pl-4 border-l border-slate-100 dark:border-slate-800">
+                    <button className="p-2 text-primary bg-primary/10 rounded-xl"><GridIcon size={20}/></button>
+                    <button className="p-2 text-slate-400 hover:text-slate-600"><MapIcon size={20}/></button>
+                  </div>
+               </div>
              </div>
+             {locationError && (
+               <p className="text-xs text-red-500 font-medium pl-4">{locationError}</p>
+             )}
+             
+             {userLocation && (
+                <div className="flex items-center flex-wrap gap-3 pl-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+                   <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Distance:</span>
+                   {['All', 1, 3, 5, 10].map(dist => (
+                     <button
+                        key={dist}
+                        onClick={() => setDistanceFilter(dist)}
+                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
+                          distanceFilter === dist 
+                            ? 'bg-primary text-white' 
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                     >
+                        {dist === 'All' ? 'All' : `≤ ${dist} km`}
+                     </button>
+                   ))}
+                </div>
+             )}
           </div>
 
           {loading ? (

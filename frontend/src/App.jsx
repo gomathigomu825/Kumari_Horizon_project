@@ -63,6 +63,7 @@ const PaymentPage = lazy(() => import('./pages/PaymentPage'));
 const BookingConfirmation = lazy(() => import('./pages/BookingConfirmation'));
 const HotelBooking = lazy(() => import('./pages/HotelBooking'));
 const AdminPanel = lazy(() => import('./pages/AdminPanel'));
+const PlaceDetailPage = lazy(() => import('./pages/PlaceDetailPage'));
 
 function App() {
   return (
@@ -84,8 +85,13 @@ function App() {
                         <Route path="/accommodations" element={<Accommodations />} />
                         <Route path="/accommodations/:id" element={<AccommodationDetail />} />
                         <Route path="/places" element={<VisitingPlaces />} />
+                        <Route path="/places/:id" element={<PlaceDetailPage />} />
                         <Route path="/favorites" element={<Favorites />} />
                         <Route path="/culture" element={<Culture />} />
+                        <Route path="/culture/art-forms" element={<Culture />} />
+                        <Route path="/culture/festivals" element={<Culture />} />
+                        <Route path="/culture/cuisine" element={<Culture />} />
+                        <Route path="/culture/handicrafts" element={<Culture />} />
                         <Route path="/emergency" element={<Emergency />} />
 
                         {/* Protected Routes */}

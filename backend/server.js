@@ -20,7 +20,7 @@ const accommodations = require('./routes/accommodations');
 const hotels = require('./routes/hotels');
 const places = require('./routes/places');
 const bookings = require('./routes/bookings');
-const payment = require('./routes/payment');
+const paymentRoutes = require('./routes/payment');
 const emergency = require('./routes/emergency');
 const tripPlanner = require('./routes/tripPlanner');
 const chatbot = require('./routes/chatbot');
@@ -65,7 +65,7 @@ app.use('/api/', apiLimiter);
 app.use('/api/auth', auth);
 app.use('/api/accommodations', accommodations);
 app.use('/api/bookings', bookings);
-app.use('/api/payment', payment);
+app.use('/api/payment', paymentRoutes);
 app.use('/api/emergency', emergency);
 app.use('/api/trip-planner', tripPlanner);
 app.use('/api/reviews', reviews);
@@ -86,6 +86,15 @@ app.get('/', (req, res) => {
     version: '1.0.0',
     status: 'Operational'
   });
+});
+
+// Get Razorpay Key - Robust endpoint for frontend
+app.get('/api/payment/get-key', (req, res) => {
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  if (!keyId) {
+    return res.status(500).json({ success: false, error: 'Razorpay key not configured' });
+  }
+  res.json({ success: true, key: keyId, status: 'ok' });
 });
 
 // Health check endpoint

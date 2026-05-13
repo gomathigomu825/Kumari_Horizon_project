@@ -33,10 +33,10 @@ const Footer = () => {
         <div>
           <h4 className="text-white font-bold mb-6">Local Info</h4>
           <ul className="space-y-4 text-sm">
-            <li><Link to="#" className="hover:text-white transition-colors">Weather Updates</Link></li>
-            <li><Link to="#" className="hover:text-white transition-colors">Places to Visit</Link></li>
-            <li><Link to="#" className="hover:text-white transition-colors">Tribal Crafts</Link></li>
-            <li><Link to="#" className="hover:text-white transition-colors">Travel Guide</Link></li>
+            <li><Link to="/culture" className="hover:text-white transition-colors">Our Culture</Link></li>
+            <li><Link to="/places" className="hover:text-white transition-colors">Places to Visit</Link></li>
+            <li><Link to="/culture#handicrafts" className="hover:text-white transition-colors">Tribal Crafts</Link></li>
+            <li><Link to="/emergency" className="hover:text-white transition-colors">Travel Guide & Safety</Link></li>
           </ul>
         </div>
 

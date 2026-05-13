@@ -106,7 +106,7 @@ const VisitingPlaces = () => {
       {/* Hero Section */}
       <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
         <img 
-          src="https://images.unsplash.com/photo-1590050752117-23a9d7fc91db?auto=format&fit=crop&q=80&w=1600" 
+          src="https://assets.zeezest.com/blogs/PROD_191_1682405196360.png" 
           alt="Kanyakumari Hero" 
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -115,7 +115,7 @@ const VisitingPlaces = () => {
         <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={{ opacity: 1, y: 0 }}  
             className="flex justify-center mb-6"
           >
             <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-3xl flex items-center justify-center text-white border border-white/20">
@@ -136,7 +136,7 @@ const VisitingPlaces = () => {
             transition={{ delay: 0.3 }}
             className="text-lg md:text-xl text-white/80 font-medium leading-relaxed max-w-2xl mx-auto"
           >
-            From sacred horizons where three seas meet to hidden forest temples and colonial heritage.
+            <b>From sacred horizons where three seas meet to hidden forest temples and colonial heritage.</b>
           </motion.p>
         </div>
       </section>
@@ -150,13 +150,9 @@ const VisitingPlaces = () => {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: idx * 0.1 + 0.5 }}
-              className="glass p-6 rounded-3xl shadow-xl flex flex-col items-center justify-center border border-white/20 dark:border-slate-800"
-            >
-              <span className="text-3xl font-black text-slate-800 dark:text-white mb-1">{stat.value}</span>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-center leading-tight">
-                {stat.label}
-              </span>
-            </motion.div>
+             className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30 p-6 rounded-3xl shadow-md flex flex-col items-center justify-center border border-orange-200 dark:border-orange-800" >
+<span className="text-3xl font-black text-orange-600 dark:text-orange-400 mb-1">{stat.value}</span>
+<span className="text-[10px] font-black uppercase tracking-widest text-orange-500 dark:text-orange-300 text-center">{stat.label}</span></motion.div>
           ))}
         </div>
       </div>

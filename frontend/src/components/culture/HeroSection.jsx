@@ -16,9 +16,9 @@ const HeroSection = () => {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 text-center px-4 max-w-5xl mx-auto">
+      <div className="relative z-10 text-center px-4 max-w-7xl mx-auto">
         <motion.h1 
-          className="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight drop-shadow-lg"
+          className="text-5xl md:text-8xl font-bold text-white mb-6 tracking-tight drop-shadow-lg"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
@@ -27,7 +27,7 @@ const HeroSection = () => {
         </motion.h1>
         
         <motion.p 
-          className="text-xl md:text-2xl text-gray-200 mb-10 font-light max-w-3xl mx-auto drop-shadow-md"
+          className="text-xl md:text-3xl text-gray-200 mb-10 font-light max-w-5xl mx-auto drop-shadow-md"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}

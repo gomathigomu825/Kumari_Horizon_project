@@ -62,7 +62,7 @@ const PlaceDetailModal = ({ place, isOpen, onClose }) => {
                 <div className="flex items-center gap-4 text-slate-400 font-bold text-sm uppercase tracking-tight">
                   <div className="flex items-center gap-2">
                     <Navigation size={16} className="text-secondary" />
-                    <span>{place.location?.distanceFromCity || '2.5 km from Town'}</span>
+                    <span>{typeof place.location === 'string' ? place.location : (place.location?.distanceFromCity || 'Kanyakumari')}</span>
                   </div>
                   <div className="w-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700" />
                   <div className="flex items-center gap-2">
@@ -81,8 +81,8 @@ const PlaceDetailModal = ({ place, isOpen, onClose }) => {
                 </button>
                 <FavoriteButton place={place} className="h-14 w-14 p-0 flex items-center justify-center" />
                 <DirectionsButton 
-                  lat={place.location?.lat} 
-                  lng={place.location?.lng} 
+                  lat={place.lat || place.location?.lat} 
+                  lng={place.lng || place.location?.lng} 
                   placeName={place.name}
                   className="flex-1 md:flex-none"
                 />
@@ -94,28 +94,28 @@ const PlaceDetailModal = ({ place, isOpen, onClose }) => {
               <QuickInfoCard 
                 icon={Calendar} 
                 label="Best Season" 
-                value={place.bestTimeToVisit} 
+                value={place.bestSeason || place.bestTimeToVisit || 'October to March'} 
                 colorClass="text-orange-500"
                 bgClass="bg-orange-50 dark:bg-orange-900/20"
               />
               <QuickInfoCard 
                 icon={Clock} 
                 label="Timings" 
-                value={place.openingHours} 
+                value={place.timings || place.openingHours || 'Sunrise to Sunset'} 
                 colorClass="text-blue-500"
                 bgClass="bg-blue-50 dark:bg-blue-900/20"
               />
               <QuickInfoCard 
                 icon={Ticket} 
                 label="Entry Fee" 
-                value={place.entryFee} 
+                value={place.entryFee || 'Contact authorities'} 
                 colorClass="text-green-500"
                 bgClass="bg-green-50 dark:bg-green-900/20"
               />
               <QuickInfoCard 
                 icon={MapPin} 
                 label="Location" 
-                value={place.location?.address?.split(',')[0]} 
+                value={typeof place.location === 'string' ? place.location.split(',')[0] : (place.location?.address?.split(',')[0] || 'Kanyakumari')} 
                 colorClass="text-red-500"
                 bgClass="bg-red-50 dark:bg-red-900/20"
               />
@@ -133,7 +133,7 @@ const PlaceDetailModal = ({ place, isOpen, onClose }) => {
                       {place.description}
                     </p>
                     <p className="text-sm font-medium text-slate-500 dark:text-slate-400 leading-loose">
-                      {place.longDescription || "Experience the historical and cultural depth of this iconic landmark. Every stone tells a story of heritage and architectural brilliance."}
+                      {place.longDescription || place.mediumDescription || "Experience the historical and cultural depth of this iconic landmark. Every stone tells a story of heritage and architectural brilliance."}
                     </p>
                   </div>
                 </section>
@@ -163,7 +163,7 @@ const PlaceDetailModal = ({ place, isOpen, onClose }) => {
                 <section className="p-8 bg-slate-900 dark:bg-white rounded-[2.5rem] text-white dark:text-slate-900">
                   <h5 className="text-[10px] font-black uppercase tracking-widest mb-6 opacity-60">Insider Tips</h5>
                   <ul className="space-y-4">
-                    {(place.tips || ["Arrive early to avoid crowds", "Carry a good camera"]).map((tip, idx) => (
+                    {(place.proTips || place.tips || place.photographerTips || ["Arrive early to avoid crowds", "Carry a good camera"]).map((tip, idx) => (
                       <li key={idx} className="flex gap-3 text-xs font-bold leading-snug">
                         <ArrowRight size={14} className="text-primary shrink-0" /> {tip}
                       </li>
@@ -185,7 +185,7 @@ const PlaceDetailModal = ({ place, isOpen, onClose }) => {
 
             {/* PHOTOGRAPHER'S TIPS */}
             <div className="pt-12 border-t border-slate-100 dark:border-slate-800">
-              <PhotographerTips tips={place.photographerTips} />
+              <PhotographerTips tips={place.photographySpots || place.photographerTips} />
             </div>
 
             {/* PLAN YOUR VISIT SECTION */}

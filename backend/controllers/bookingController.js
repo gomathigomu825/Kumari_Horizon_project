@@ -12,7 +12,7 @@ exports.createBooking = asyncHandler(async (req, res, next) => {
   const mongoose = require('mongoose');
 
   // Map frontend accommodationId to itemId and itemType
-  const itemType = 'Hotel';
+  const itemType = req.body.itemType || 'Hotel';
   const itemId = String(accommodationId);
 
   // Check if itemId is a valid MongoDB ObjectId
@@ -41,7 +41,7 @@ exports.createBooking = asyncHandler(async (req, res, next) => {
     calculatedTotal = baseTotal + tax;
   }
 
-  if (!calculatedTotal) {
+  if (calculatedTotal === undefined || calculatedTotal === null) {
     return next(new ErrorResponse('Could not determine price for this booking', 400));
   }
 

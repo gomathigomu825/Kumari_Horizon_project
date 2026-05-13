@@ -9,7 +9,7 @@ const TribalCultureSection = () => {
       <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-green-800 rounded-full opacity-50 blur-3xl"></div>
       <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-green-950 rounded-full opacity-50 blur-3xl"></div>
 
-      <div className="container mx-auto px-4 max-w-7xl relative z-10">
+      <div className="container mx-auto px-4 max-w-screen-2xl relative z-10">
         <div className="flex flex-col lg:flex-row gap-16 items-center">
           <motion.div 
             className="lg:w-1/2"

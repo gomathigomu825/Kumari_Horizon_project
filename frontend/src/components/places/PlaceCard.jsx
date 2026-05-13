@@ -1,9 +1,16 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Star, MapPin, Clock, ArrowRight } from 'lucide-react';
 import FavoriteButton from './FavoriteButton';
 
-const PlaceCard = ({ place, onClick }) => {
+const PlaceCard = ({ place }) => {
+  const navigate = useNavigate();
+
+  const handleNavigate = () => {
+    navigate(`/places/${place.id}`);
+  };
+
   return (
     <motion.div
       layout
@@ -11,7 +18,7 @@ const PlaceCard = ({ place, onClick }) => {
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -8 }}
       className="group bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 border border-slate-100 dark:border-slate-800 cursor-pointer"
-      onClick={() => onClick(place)}
+      onClick={handleNavigate}
     >
       <div className="relative h-64 overflow-hidden">
         <img
@@ -64,7 +71,7 @@ const PlaceCard = ({ place, onClick }) => {
         <button 
           onClick={(e) => {
             e.stopPropagation();
-            onClick(place);
+            handleNavigate();
           }}
           className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm group-hover:bg-primary group-hover:text-white transition-all"
         >
